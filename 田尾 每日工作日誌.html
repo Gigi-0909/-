@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>田尾 每日工作日誌</title>
+<meta name="claude:search" content="A daily work log for pig farm staff. Pick an area and a task, then tap a start cell and an end cell on a 10-minute time grid (07:00-22:00) for each worker. Shows a per-person summary of the day. Works in Chinese, Vietnamese, Indonesian and Thai. Also called a sow farm timesheet or shift log.">
+<style>
+:root{--bg:#f6f7f4;--fg:#1f2a24;--mut:#5f6b64;--ln:#cfd5cf;--card:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171b18;--fg:#e8ede9;--mut:#a3aea6;--ln:#38403a;--card:#212622;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171b18;--fg:#e8ede9;--mut:#a3aea6;--ln:#38403a;--card:#212622;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,"Noto Sans TC","Noto Sans Thai",sans-serif}
+h1{font-size:22px;margin:4px 0 8px}h2{font-size:17px;margin:18px 0 8px}
+button,input{font:inherit;color:inherit}
+button{border:1px solid var(--ln);background:var(--card);border-radius:8px;padding:6px 10px;margin:2px;cursor:pointer}
+button.on{outline:2px solid var(--fg)}
+#ar button{background:var(--c);color:#fff;border-color:transparent}
+.chip.on{background:var(--fg);color:var(--bg)}
+input[type=date],#nt{border:1px solid var(--ln);border-radius:8px;padding:5px 8px;background:var(--card)}
+#nt{min-width:200px;margin:2px}
+.mut{color:var(--mut)}
+.wrap{overflow-x:auto;margin:10px 0;border:1px solid var(--ln);border-radius:8px;max-width:100%}
+table{border-collapse:collapse}
+th{font-size:11px;font-weight:500;color:var(--mut);text-align:left;padding:2px 3px;border-bottom:1px solid var(--ln);background:var(--card)}
+td.c{width:24px;min-width:24px;height:36px;border:1px solid var(--ln);text-align:center;font-size:11px;color:#fff;cursor:pointer}
+.ls{border-left:3px solid var(--fg)!important}
+.hh,th:not(.n){border-left:2px solid var(--fg)!important}
+.an{outline:3px solid #f5a623;outline-offset:-3px}
+.n{position:sticky;left:0;z-index:1;min-width:92px;background:var(--card)}
+.n input{width:84px;border:0;background:transparent;padding:6px 4px}
+#sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.pc{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:8px 12px}
+.pc ul{margin:4px 0 0;padding-left:16px}
+.pc i{font-style:normal;color:#fff;border-radius:4px;padding:0 5px;font-size:12px}
+@media print{.np{display:none}.wrap{overflow:visible}td.c{width:14px;min-width:14px;height:24px;font-size:8px}}
+</style></head><body>
+<h1 id="t"></h1>
+<div class="np"><label><span id="ld"></span> <input type="date" id="d"></label> <span id="lg"></span></div>
+<p id="h" class="np mut"></p>
+<div id="ar" class="np"></div><div id="it" class="np"></div>
+<div class="wrap"><table id="g"></table></div>
+<p class="np"><button id="ad"></button></p>
+<h2 id="sh"></h2><div id="sm"></div>
+<script>
+const LN=['中文','Tiếng Việt','Indonesia','ไทย'];
+const U={
+t:['田尾 每日工作日誌','田尾 Nhật ký công việc hằng ngày','田尾 Catatan Kerja Harian','田尾 บันทึกงานประจำวัน'],
+d:['日期','Ngày','Tanggal','วันที่'],
+h:['選區域與工作，再點「起始格」和「結束格」（每格 10 分鐘）','Chọn khu vực và việc, rồi chạm ô bắt đầu và ô kết thúc (mỗi ô 10 phút)','Pilih area dan tugas, lalu ketuk kotak awal dan akhir (10 menit per kotak)','เลือกพื้นที่และงาน แล้วแตะช่องเริ่มต้นและช่องสิ้นสุด (ช่องละ 10 นาที)'],
+n:['姓名','Tên','Nama','ชื่อ'],
+e:['橡皮擦','Xóa','Hapus','ลบ'],
+o:['寫下做了什麼','Ghi việc đã làm','Tulis pekerjaan','เขียนงานที่ทำ'],
+a:['新增人員','Thêm người','Tambah orang','เพิ่มคน'],
+s:['今日摘要','Tóm tắt hôm nay','Ringkasan hari ini','สรุปวันนี้']};
+const T={
+fd:['餵料','Cho ăn','Pemberian pakan','ให้อาหาร'],
+es:['發情檢查','Kiểm tra động dục','Cek birahi','ตรวจการเป็นสัด'],
+br:['配種授精','Phối giống','Kawin / IB','ผสมพันธุ์/ผสมเทียม'],
+pc:['懷孕檢查','Kiểm tra thai','Cek kebuntingan','ตรวจการตั้งท้อง'],
+pt:['巡視','Đi tuần','Keliling kandang','เดินตรวจ'],
+cl:['清糞沖洗','Dọn phân, rửa chuồng','Bersih kotoran','ล้างคอก'],
+vac:['打疫苗','Tiêm vắc-xin','Vaksinasi','ฉีดวัคซีน'],
+trt:['治療','Điều trị','Pengobatan','รักษา'],
+bi:['接產','Đỡ đẻ','Bantu kelahiran','ทำคลอด'],
+pg:['仔豬處理','Xử lý heo con','Tangani anak babi','จัดการลูกสุกร'],
+wm:['仔豬保溫','Sưởi ấm heo con','Penghangat anak babi','ให้ความอบอุ่นลูกสุกร'],
+ds:['清糞消毒','Dọn phân, sát trùng','Bersih & desinfeksi','ล้างคอก/ฆ่าเชื้อ'],
+wn:['離乳','Cai sữa','Sapih','หย่านม'],
+mv:['進出豬','Nhập/xuất heo','Pindah babi','ย้ายสุกร'],
+sk:['病弱豬檢查','Kiểm tra heo yếu','Cek babi sakit','ตรวจสุกรป่วย'],
+cs:['採精','Lấy tinh','Tampung semen','เก็บน้ำเชื้อ'],
+sm:['精液檢查分裝','Kiểm tra, chia liều tinh','Cek & kemas semen','ตรวจ/แบ่งน้ำเชื้อ'],
+eq:['器材清洗消毒','Rửa, sát trùng dụng cụ','Cuci alat','ล้างอุปกรณ์'],
+qt:['隔離馴化','Cách ly','Karantina','กักโรค'],
+wt:['體重評估','Cân heo','Timbang','ชั่งน้ำหนัก'],
+fs:['飼料進貨盤點','Nhập/kiểm kho cám','Stok pakan','รับ/นับอาหารสัตว์'],
+en:['環控檢查','Kiểm tra môi trường','Cek lingkungan','ตรวจสภาพแวดล้อม'],
+mt:['設備維修','Sửa chữa thiết bị','Perbaikan alat','ซ่อมอุปกรณ์'],
+fz:['場區消毒','Khử trùng khu vực','Desinfeksi area','ฆ่าเชื้อพื้นที่'],
+dw:['死豬廢棄物處理','Xử lý heo chết, rác','Bangkai & limbah','จัดการซาก/ของเสีย'],
+wsm:['測風速','Đo tốc độ gió','Ukur kecepatan angin','วัดความเร็วลม'],
+wsa:['調風速','Điều chỉnh tốc độ gió','Atur kecepatan angin','ปรับความเร็วลม'],
+drv:['趕豬','Lùa heo','Menggiring babi','ไล่สุกร'],
+tar:['調整帆布','Điều chỉnh bạt','Atur terpal','ปรับผ้าใบ'],
+pwd:['撒乾粉','Rải bột khô','Tabur bubuk kering','โรยผงแห้ง'],
+sok:['泡藥水','Pha, ngâm nước thuốc','Rendam larutan obat','แช่/ผสมน้ำยา'],
+cul:['淘汰豬','Loại thải heo','Afkir babi','คัดทิ้งสุกร'],
+mlk:['泡牛奶','Pha sữa','Buat susu','ชงนม'],
+rec:['記錄資料','Ghi chép số liệu','Catat data','บันทึกข้อมูล'],
+wat:['加水','Thêm nước','Tambah air','เติมน้ำ'],
+tin:['剪尾巴打鐵劑','Cắt đuôi, tiêm sắt','Potong ekor & suntik zat besi','ตัดหาง/ฉีดธาตุเหล็ก'],
+wbi:['顧生產','Trông đẻ','Jaga kelahiran','เฝ้าคลอด'],
+out:['出豬（代養）','Xuất heo (nuôi gia công)','Kirim babi keluar (titip pelihara)','ส่งสุกรออก (เลี้ยงแทน)'],
+dia:['寫日誌','Viết nhật ký','Tulis catatan harian','เขียนบันทึกประจำวัน'],
+ear:['剪耳號','Cắt số tai','Tandai telinga','ตัดเบอร์หู'],
+wsh:['清洗','Rửa','Mencuci','ล้างทำความสะอาด'],
+cnt:['豬之數量盤點','Kiểm kê số lượng heo','Hitung jumlah babi','นับจำนวนสุกร'],
+med:['藥物盤點','Kiểm kê thuốc','Hitung stok obat','นับสต็อกยา'],
+ot:['其他','Khác','Lainnya','อื่นๆ']};
+const A=[
+{n:['夾欄','Chuồng cũi','Kandang stall','คอกขังเดี่ยว'],i:['fd','es','br','pc','pt','cl','vac','trt','drv','wsa','tar','sok','wat','rec','ot']},
+{n:['分娩舍','Chuồng đẻ','Kandang beranak','โรงคลอด'],i:['fd','bi','wbi','pg','tin','ear','vac','trt','mlk','wm','ds','wn','drv','wsa','tar','pwd','sok','wat','rec','ot']},
+{n:['保育舍','Chuồng cai sữa','Kandang nursery','โรงอนุบาล'],i:['mv','out','fd','sk','cl','vac','trt','drv','wsa','tar','sok','wat','rec','ot']},
+{n:['公豬舍／採精','Heo đực/Lấy tinh','Pejantan / Semen','พ่อพันธุ์/น้ำเชื้อ'],i:['fd','cs','sm','eq','wsh','drv','wat','rec','ot']},
+{n:['新女豬舍','Chuồng heo nái tơ','Kandang dara','โรงสุกรสาว'],i:['fd','vac','trt','qt','wt','drv','wsa','tar','sok','wat','rec','ot']},
+{n:['後勤','Hậu cần','Logistik','งานสนับสนุน'],i:['en','mt','fz','dw','cnt','med','wsm','cul','rec','dia','ot']}];
+const COL=['#c4553b','#2f78b7','#3f8f6b','#8a5db0','#a87a0c','#586a7a'],AL='ABCDEF';
+const SL=[];for(let i=0;i<90;i++)SL.push(420+i*10);
+const hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const st=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let date=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let lang=st('sl:lang')||0,names=st('sl:names')||['越南阿姨','台灣','印尼1','印尼2','印尼3'],cells=st('sl:'+date)||{},B={a:0,k:'fd',e:0,note:''},anc=null;
+const sv=()=>{st('sl:names',names);st('sl:'+date,cells);st('sl:lang',lang)};
+const C=p=>cells[p]&&cells[p].length==90?cells[p]:(cells[p]=Array(90).fill(0));
+function lab(v){const i=v.indexOf('|'),k=(i<0?v:v.slice(0,i)).split(':')[1],n=i<0?'':v.slice(i+1);return T[k][lang]+(n?'：'+n:'')}
+function rend(){
+document.documentElement.lang=['zh-Hant','vi','id','th'][lang];
+$('t').textContent=U.t[lang];$('ld').textContent=U.d[lang];$('h').textContent=U.h[lang];$('ad').textContent='＋ '+U.a[lang];$('sh').textContent=U.s[lang];
+$('lg').innerHTML=LN.map((n,i)=>`<button class="${i==lang?'on':''}" data-l="${i}">${n}</button>`).join('');
+$('ar').innerHTML=A.map((x,i)=>`<button class="${i==B.a?'on':''}" style="--c:${COL[i]}" data-a="${i}">${AL[i]} ${x.n[lang]}</button>`).join('');
+$('it').innerHTML=A[B.a].i.map(k=>`<button class="chip ${!B.e&&B.k==k?'on':''}" data-k="${k}">${T[k][lang]}</button>`).join('')+`<button class="chip ${B.e?'on':''}" data-k="">${U.e[lang]}</button>`+(B.k=='ot'&&!B.e?`<input id="nt" placeholder="${U.o[lang]}" value="${esc(B.note)}">`:'');
+let h=`<tr><th class="n">${U.n[lang]}</th>`;
+for(let i=0;i<90;i+=3)h+=`<th colspan="3">${hm(SL[i])}</th>`;
+h+='</tr>';
+names.forEach((nm,p)=>{const r=C(p);h+=`<tr><td class="n"><input data-p="${p}" value="${esc(nm)}"></td>`;
+r.forEach((v,s)=>{const a=v?+v[0]:0;h+=`<td class="c${s%3==0?' hh':''}${anc&&anc[0]==p&&anc[1]==s?' an':''}" data-p="${p}" data-s="${s}"${v?` style="background:${COL[a]}" title="${esc(lab(v))}">${AL[a]}`:'>'}</td>`});
+h+='</tr>'});
+$('g').innerHTML=h;
+let m='';
+names.forEach((nm,p)=>{const r=C(p);let L='';
+for(let s=0;s<90;){if(!r[s]){s++;continue}let e=s;while(e+1<90&&r[e+1]==r[s])e++;
+L+=`<li>${hm(SL[s])}–${hm(SL[e]+10)} <i style="background:${COL[+r[s][0]]}">${AL[+r[s][0]]}</i> ${esc(lab(r[s]))} (${(e-s+1)*10}′)</li>`;s=e+1}
+m+=`<div class="pc"><b>${esc(nm)}</b><ul>${L||'<li class="mut">—</li>'}</ul></div>`});
+$('sm').innerHTML=m}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-l],[data-a],[data-k],td.c,#ad');if(!t)return;const D=t.dataset;
+if(D.l!==undefined)lang=+D.l;
+else if(D.a!==undefined){B.a=+D.a;B.e=0;B.k=A[B.a].i[0]}
+else if(D.k!==undefined){if(D.k){B.k=D.k;B.e=0}else B.e=1}
+else if(t.id=='ad')names.push(''+(names.length+1));
+else{const p=+D.p,s=+D.s;if(anc&&anc[0]==p){for(let i=Math.min(anc[1],s);i<=Math.max(anc[1],s);i++)C(p)[i]=B.e?0:B.a+':'+B.k+(B.k=='ot'&&B.note?'|'+B.note:'');anc=null}else anc=[p,s]}
+sv();rend()});
+document.addEventListener('input',e=>{const t=e.target;
+if(t.id=='nt')B.note=t.value;
+else if(t.dataset.p!==undefined){names[+t.dataset.p]=t.value;sv()}});
+$('d').addEventListener('change',e=>{if(!e.target.value)return;date=e.target.value;cells=st('sl:'+date)||{};anc=null;rend()});
+$('d').value=date;rend();
+</script></body></html>
