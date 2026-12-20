@@ -111,8 +111,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const st=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 let date=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let lang=st('sl:lang')||0,names=st('sl:names')||['越南阿姨','台灣','印尼1','印尼2','印尼3'],cells=st('sl:'+date)||{},B={a:0,k:'fd',e:0,note:''},anc=null;
-const sv=()=>{st('sl:names',names);st('sl:'+date,cells);st('sl:lang',lang)};
+let lang=st('sl:lang')||0,names=st('sl:names2')||['趙協益','許凱凱','黎垂玲','木力','搭馬','迪克'],cells=st('sl:'+date)||{},B={a:0,k:'fd',e:0,note:''},anc=null;
+const sv=()=>{st('sl:names2',names);st('sl:'+date,cells);st('sl:lang',lang)};
 const C=p=>cells[p]&&cells[p].length==90?cells[p]:(cells[p]=Array(90).fill(0));
 function lab(v){const i=v.indexOf('|'),k=(i<0?v:v.slice(0,i)).split(':')[1],n=i<0?'':v.slice(i+1);return T[k][lang]+(n?'：'+n:'')}
 function rend(){
